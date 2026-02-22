@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SocialSphere — Connect. Share. Belong.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Satoshi:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="auth-screen" class="screen active">
+  <div class="auth-container">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">🌐</div>
+      <h1>SocialSphere</h1>
+      <p>Connect with the world around you.</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" onclick="switchAuthTab('signup')">Create Account</button>
+      </div>
+      <!-- LOGIN -->
+      <form class="auth-form active" id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="login-email" placeholder="you@example.com" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Your password" placeholder="Your password" required>
+        </div>
+        <button type="submit" class="btn-primary">Sign In →</button>
+        <p style="text-align:center;color:#64748B;font-size:0.82rem;margin-top:12px;">
+          Forgot password? <span style="color:#60A5FA;cursor:pointer;">Reset it</span>
+        </p>
+      </form>
+      <!-- SIGNUP -->
+      <form class="auth-form" id="signup-form" onsubmit="handleSignup(event)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group" style="margin-bottom:0">
+            <label>First Name</label>
+            <input type="text" id="signup-fname" placeholder="Jane" required>
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label>Last Name</label>
+            <input type="text" id="signup-lname" placeholder="Doe" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="signup-username" placeholder="@janedoe" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="At least 8 characters" required>
+        </div>
+        <button type="submit" class="btn-primary">Create Account →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP SCREEN
+═══════════════════════════════════════════ -->
+<div id="app-screen" class="screen">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-inner">
+        <div class="logo-mark">🌐</div>
+        <span class="logo-text">SocialSphere</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Main</div>
+      <button class="nav-item active" onclick="showPage('feed')">
+        <span class="nav-icon">🏠</span> Home Feed
+      </button>
+      <button class="nav-item" onclick="showPage('explore')">
+        <span class="nav-icon">🔍</span> Explore
+      </button>
+      <button class="nav-item" onclick="showPage('messages')">
+        <span class="nav-icon">💬</span> Messages
+        <span class="nav-badge" id="msg-badge">3</span>
+      </button>
+      <button class="nav-item" onclick="toggleNotifications()">
+        <span class="nav-icon">🔔</span> Notifications
+        <span class="nav-badge" id="notif-badge">5</span>
+      </button>
+
+      <div class="nav-section-title">You</div>
+      <button class="nav-item" onclick="showPage('profile')">
+        <span class="nav-icon">👤</span> My Profile
+      </button>
+      <button class="nav-item" onclick="showPage('friends')">
+        <span class="nav-icon">👥</span> Friends
+        <span class="nav-badge" id="friends-badge">2</span>
+      </button>
+      <button class="nav-item" onclick="showPage('photos')">
+        <span class="nav-icon">🖼️</span> Photos &amp; Media
+      </button>
+
+      <div class="nav-section-title">Settings</div>
+      <button class="nav-item" onclick="showPage('privacy')">
+        <span class="nav-icon">🔒</span> Privacy
+      </button>
+      <button class="nav-item" onclick="showPage('settings')">
+        <span class="nav-icon">⚙️</span> Settings
+      </button>
+    </nav>
+    <div class="sidebar-user">
+      <div class="sidebar-user-card" onclick="showPage('profile')">
+        <div class="user-avatar av-blue" id="sidebar-avatar">A</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name" id="sidebar-name">Alex Johnson</div>
+          <div class="sidebar-user-handle" id="sidebar-handle">@alexj</div>
+        </div>
+        <div style="color:#475569;font-size:0.85rem;">⋯</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-search">
+        <span class="search-icon">🔍</span>
+        <input type="text" placeholder="Search people, posts, topics..." id="global-search"
+          oninput="handleSearch(this.value)" onfocus="if(document.getElementById('page-explore').classList.contains('active'))return;showPage('explore');renderExplore();" onkeydown="if(event.key==='Escape'){this.value='';handleSearch('')}">
+
+
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:12px;">
+        <div class="ws-status" title="WebSocket Connected">
+          <div class="ws-dot"></div>
+          Live
+        </div>
+        <div class="topbar-actions">
+          <button class="topbar-btn" onclick="toggleNotifications()" title="Notifications">
+            🔔
+            <span class="topbar-dot" id="notif-dot"></span>
+          </button>
+          <button class="topbar-btn" onclick="showPage('messages')" title="Messages">💬</button>
+          <button class="topbar-btn" onclick="showPage('profile')" title="Profile"
+            style="font-size:0.85rem;font-weight:700;" id="topbar-avatar-btn">A</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ── PAGES ── -->
+
+    <!-- FEED PAGE -->
+    <div class="page active" id="page-feed">
+      <div class="page-inner">
+        <div class="feed-col">
+          <!-- STORY BAR -->
+          <div class="story-bar">
+            <div class="stories-scroll">
+              <div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;">
+                <div class="add-story-ring" onclick="showToast('📸 Story feature coming soon!')">＋</div>
+                <span style="font-size:0.72rem;color:var(--text-secondary);font-weight:500;">Add Story</span>
+              </div>
+              <div id="stories-container" style="display:flex;gap:12px;"></div>
+            </div>
+          </div>
+          <!-- CREATE POST -->
+          <div class="create-post">
+            <div class="create-post-top">
+              <div class="user-avatar av-blue" id="create-avatar" style="width:42px;height:42px;font-size:1rem;">A</div>
+              <input class="post-input" type="text" placeholder="What's on your mind?" onclick="openPostModal()" readonly>
+            </div>
+            <div class="create-post-actions">
+              <button class="post-action-btn photo" onclick="openPostModal('photo')">📷 Photo</button>
+              <button class="post-action-btn video" onclick="openPostModal('video')">🎥 Video</button>
+              <button class="post-action-btn feeling" onclick="openPostModal('feeling')">😊 Feeling</button>
+              <button class="post-action-btn" onclick="openPostModal('live')" style="margin-left:auto;">
+                <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+              </button>
+            </div>
+          </div>
+          <!-- FEED POSTS -->
+          <div id="feed-posts"></div>
+        </div>
+
+        <aside class="right-sidebar">
+          <!-- FRIEND REQUESTS -->
+          <div class="widget-card">
+            <div class="widget-title">
+              Friend Requests
+              <span class="widget-link" onclick="showPage('friends')">See All</span>
+            </div>
+            <div id="friend-requests-widget"></div>
+          </div>
+          <!-- TRENDING -->
+          <div class="widget-card">
+            <div class="widget-title">Trending Topics</div>
+            <div id="trending-widget"></div>
+          </div>
+          <!-- ONLINE FRIENDS -->
+          <div class="widget-card">
+            <div class="widget-title">
+              Friends Online
+              <span style="font-size:0.75rem;color:var(--accent-green);font-weight:600;" id="online-count">● 4 online</span>
+            </div>
+            <div id="online-friends-widget"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div style="max-width:860px;margin:0 auto;padding:28px 24px;">
+        <div class="profile-cover">
+          <div class="profile-cover-placeholder"></div>
+        </div>
+        <div class="profile-info-section">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar av-blue" id="profile-big-avatar">A</div>
+            <div class="profile-actions">
+              <button class="btn-blue" onclick="showPage('messages')">💬 Message</button>
+              <button class="btn-outline" onclick="showToast('✅ Friend request sent!')">➕ Add Friend</button>
+              <button class="btn-outline">⋯</button>
+            </div>
+          </div>
+          <div class="profile-name" id="profile-name">Alex Johnson</div>
+          <div class="profile-handle" id="profile-handle">@alexj</div>
+          <div class="profile-bio">Full-stack developer passionate about building products people love.
+            Coffee enthusiast ☕ | Open source contributor | Dog dad 🐕</div>
+          <div class="profile-stats">
+            <div class="profile-stat">
+              <div class="profile-stat-num" id="profile-posts-count">24</div>
+              <div class="profile-stat-label">Posts</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-num">847</div>
+              <div class="profile-stat-label">Friends</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-num">2.1K</div>
+              <div class="profile-stat-label">Followers</div>
+            </div>
+            <div class="profile-stat">
+              <div class="profile-stat-num">312</div>
+              <div class="profile-stat-label">Following</div>
+            </div>
+          </div>
+          <div class="profile-info-chips">
+            <div class="info-chip">🏙️ San Francisco, CA</div>
+            <div class="info-chip">💼 Software Engineer</div>
+            <div class="info-chip">📅 Joined March 2022</div>
+            <div class="info-chip">🔗 alexj.dev</div>
+          </div>
+        </div>
+        <div id="profile-posts"></div>
+      </div>
+    </div>
+
+    <!-- FRIENDS PAGE -->
+    <div class="page" id="page-friends">
+      <div style="max-width:900px;margin:0 auto;padding:28px 24px;">
+        <div class="page-title-bar">
+          <div>
+            <div class="page-title">Friends</div>
+            <div class="page-subtitle">Manage your connections</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:24px;">
+          <button class="filter-chip active" onclick="switchFriendsTab('requests',this)">Requests (2)</button>
+          <button class="filter-chip" onclick="switchFriendsTab('all',this)">All Friends</button>
+          <button class="filter-chip" onclick="switchFriendsTab('suggestions',this)">Suggestions</button>
+          <button class="filter-chip" onclick="switchFriendsTab('birthdays',this)">Birthdays 🎂</button>
+        </div>
+        <div id="friends-content"></div>
+      </div>
+    </div>
+
+    <!-- EXPLORE PAGE -->
+    <div class="page" id="page-explore">
+      <div style="max-width:900px;margin:0 auto;padding:28px 24px;">
+        <div class="page-title-bar">
+          <div>
+            <div class="page-title">Explore</div>
+            <div class="page-subtitle">Discover people and trending content</div>
+          </div>
+        </div>
+        <div class="search-filters">
+          <button class="filter-chip active" onclick="toggleFilter(this,'all')">All</button>
+          <button class="filter-chip" onclick="toggleFilter(this,'people')">People</button>
+          <button class="filter-chip" onclick="toggleFilter(this,'posts')">Posts</button>
+          <button class="filter-chip" onclick="toggleFilter(this,'photos')">Photos</button>
+          <button class="filter-chip" onclick="toggleFilter(this,'videos')">Videos</button>
+          <button class="filter-chip" onclick="toggleFilter(this,'groups')">Groups</button>
+        </div>
+        <div id="explore-content"></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES PAGE -->
+    <div class="page" id="page-messages">
+      <div class="messages-layout">
+        <div class="chats-list">
+          <div class="chats-header">
+            <h2>Messages</h2>
+            <input class="chats-search" type="text" placeholder="Search conversations...">
+          </div>
+          <div id="chats-list-items"></div>
+        </div>
+        <div class="message-view" id="message-view-area">
+          <div class="message-header" id="message-header">
+            <div class="online-indicator">
+              <div class="user-avatar av-purple" style="width:40px;height:40px;font-size:1rem;">S</div>
+              <div class="online-dot"></div>
+            </div>
+            <div>
+              <div class="message-user-name">Sarah Chen</div>
+              <div class="message-status">● Active now</div>
+            </div>
+            <div style="margin-left:auto;display:flex;gap:8px;">
+              <button class="topbar-btn">📞</button>
+              <button class="topbar-btn">📹</button>
+              <button class="topbar-btn">ℹ️</button>
+            </div>
+          </div>
+          <div class="message-area" id="message-area"></div>
+          <div class="message-input-area">
+            <button class="topbar-btn">📎</button>
+            <button class="topbar-btn">😊</button>
+            <input class="message-input" type="text" placeholder="Type a message..." id="msg-input"
+              onkeydown="if(event.key==='Enter')sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PHOTOS PAGE -->
+    <div class="page" id="page-photos">
+      <div style="max-width:900px;margin:0 auto;padding:28px 24px;">
+        <div class="page-title-bar">
+          <div class="page-title">Photos &amp; Media</div>
+          <button class="btn-blue" onclick="showToast('📸 Upload coming soon!')">Upload Media</button>
+        </div>
+        <div id="photos-grid"
+          style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;border-radius:12px;overflow:hidden;"></div>
+      </div>
+    </div>
+
+    <!-- PRIVACY PAGE -->
+    <div class="page" id="page-privacy">
+      <div style="max-width:680px;margin:0 auto;padding:28px 24px;">
+        <div class="page-title-bar">
+          <div class="page-title">Privacy Settings</div>
+        </div>
+        <div class="card" style="padding:24px;">
+          <div class="card-title" style="margin-bottom:20px;">Visibility</div>
+          <div class="settings-row">
+            <div><div class="settings-label">Public Profile</div><div class="settings-desc">Anyone can see your profile</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Show Email Address</div><div class="settings-desc">Display email on your profile</div></div>
+            <div class="toggle-switch" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Online Status</div><div class="settings-desc">Show when you're active</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Story Visibility</div><div class="settings-desc">Friends can see your stories</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:24px;margin-top:16px;">
+          <div class="card-title" style="margin-bottom:20px;">Interactions</div>
+          <div class="settings-row">
+            <div><div class="settings-label">Allow Friend Requests</div><div class="settings-desc">Anyone can send you a request</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Allow Messages from Strangers</div><div class="settings-desc">Non-friends can message you</div></div>
+            <div class="toggle-switch" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Comment on Posts</div><div class="settings-desc">Friends only can comment</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Tag Approval</div><div class="settings-desc">Review tags before they appear</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:24px;margin-top:16px;">
+          <div class="card-title" style="margin-bottom:20px;">Notifications</div>
+          <div class="settings-row">
+            <div><div class="settings-label">Push Notifications</div><div class="settings-desc">Browser push notifications</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Email Notifications</div><div class="settings-desc">Weekly digest and activity alerts</div></div>
+            <div class="toggle-switch" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+          <div class="settings-row">
+            <div><div class="settings-label">Two-Factor Authentication</div><div class="settings-desc">Extra security for your account</div></div>
+            <div class="toggle-switch on" onclick="toggleSwitch(this)"><div class="toggle-knob"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div style="max-width:680px;margin:0 auto;padding:28px 24px;">
+        <div class="page-title-bar">
+          <div class="page-title">Account Settings</div>
+        </div>
+        <div class="card" style="padding:24px;">
+          <div class="card-title" style="margin-bottom:20px;">Edit Profile</div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="color:var(--text-secondary);font-size:0.85rem;display:block;margin-bottom:5px;">Display Name</label>
+            <input type="text" id="settings-name"
+              style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-family:Satoshi,sans-serif;font-size:0.92rem;outline:none;"
+              value="Alex Johnson">
+          </div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="color:var(--text-secondary);font-size:0.85rem;display:block;margin-bottom:5px;">Username</label>
+            <input type="text" id="settings-handle"
+              style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-family:Satoshi,sans-serif;font-size:0.92rem;outline:none;"
+              value="@alexj">
+          </div>
+          <div class="form-group" style="margin-bottom:14px;">
+            <label style="color:var(--text-secondary);font-size:0.85rem;display:block;margin-bottom:5px;">Bio</label>
+            <textarea
+              style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:10px;font-family:Satoshi,sans-serif;font-size:0.92rem;outline:none;resize:vertical;min-height:80px;">Full-stack developer passionate about building products people love.</textarea>
+          </div>
+          <button class="btn-blue" onclick="saveSettings()">Save Changes</button>
+        </div>
+        <div class="card" style="padding:24px;margin-top:16px;">
+          <div class="card-title" style="margin-bottom:4px;">Danger Zone</div>
+          <p style="font-size:0.83rem;color:var(--text-muted);margin-bottom:16px;">These actions are permanent and cannot be undone.</p>
+          <div style="display:flex;gap:10px;">
+            <button onclick="showToast('⚠️ Account deactivation requires email confirmation.')"
+              style="padding:9px 18px;border:1.5px solid #FCA5A5;background:#FEF2F2;color:#EF4444;border-radius:10px;cursor:pointer;font-family:Satoshi,sans-serif;font-size:0.85rem;font-weight:600;">Deactivate Account</button>
+            <button onclick="handleLogout()"
+              style="padding:9px 18px;border:1.5px solid var(--border);background:var(--bg-primary);color:var(--text-secondary);border-radius:10px;cursor:pointer;font-family:Satoshi,sans-serif;font-size:0.85rem;font-weight:600;">Sign Out</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end main-content -->
+</div><!-- end app-screen -->
+
+<!-- ═══════════════════════════════════════════
+     OVERLAYS
+═══════════════════════════════════════════ -->
+
+<!-- POST MODAL -->
+<div class="modal-overlay" id="post-modal-overlay" onclick="if(event.target===this)closePostModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Create Post</span>
+      <button class="modal-close" onclick="closePostModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-user">
+        <div class="user-avatar av-blue" id="modal-avatar" style="width:44px;height:44px;font-size:1.1rem;">A</div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;" id="modal-name">Alex Johnson</div>
+          <select class="privacy-select" id="post-privacy">
+            <option value="public">🌍 Public</option>
+            <option value="friends">👥 Friends</option>
+            <option value="only-me">🔒 Only Me</option>
+          </select>
+        </div>
+      </div>
+      <textarea class="modal-textarea" id="post-content" placeholder="What's on your mind, Alex?"></textarea>
+      <div class="modal-media-preview" id="media-preview">
+        <img id="preview-img" src="" alt="Preview">
+        <button class="remove-media" onclick="removeMedia()">✕</button>
+      </div>
+      <div id="feeling-select" style="display:none;margin-top:8px;">
+        <div style="font-size:0.85rem;color:var(--text-muted);margin-bottom:8px;">How are you feeling?</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <span onclick="selectFeeling('😊 Happy')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">😊 Happy</span>
+          <span onclick="selectFeeling('😍 Loved')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">😍 Loved</span>
+          <span onclick="selectFeeling('🎉 Excited')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">🎉 Excited</span>
+          <span onclick="selectFeeling('😔 Sad')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">😔 Sad</span>
+          <span onclick="selectFeeling('😎 Cool')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">😎 Cool</span>
+          <span onclick="selectFeeling('🤔 Thoughtful')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">🤔 Thoughtful</span>
+          <span onclick="selectFeeling('💪 Motivated')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">💪 Motivated</span>
+          <span onclick="selectFeeling('🌟 Blessed')" style="cursor:pointer;padding:6px 12px;background:var(--bg-primary);border-radius:20px;font-size:0.85rem;">🌟 Blessed</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <div class="modal-media-btns">
+        <button class="modal-media-btn" onclick="triggerImageUpload()" title="Photo">📷</button>
+        <button class="modal-media-btn" onclick="showToast('🎥 Video upload coming soon!')" title="Video">🎥</button>
+        <button class="modal-media-btn" onclick="toggleFeeling()" title="Feeling">😊</button>
+        <button class="modal-media-btn" onclick="showToast('📍 Location tagging coming soon!')" title="Location">📍</button>
+        <button class="modal-media-btn" onclick="showToast('👥 Tag people coming soon!')" title="Tag">🏷️</button>
+      </div>
+      <button class="btn-post" onclick="submitPost()">Post</button>
+    </div>
+    <input type="file" id="image-upload" accept="image/*" style="display:none" onchange="handleImageUpload(event)">
+  </div>
+</div>
+
+<!-- NOTIFICATIONS PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-header">
+    <span class="notif-title">Notifications</span>
+    <button class="notif-mark-all" onclick="markAllRead()">Mark all read</button>
+  </div>
+  <div class="notif-list" id="notif-list"></div>
+</div>
+
+<!-- STORY MODAL -->
+<div class="modal-overlay" id="story-modal-overlay" onclick="if(event.target===this)closeStoryModal()">
+  <div class="story-modal" id="story-modal-content">
+    <div class="story-progress">
+      <div class="story-prog-bar"><div class="story-prog-fill"></div></div>
+      <div class="story-prog-bar" style="opacity:0.4"></div>
+      <div class="story-prog-bar" style="opacity:0.4"></div>
+    </div>
+    <div class="story-user-info">
+      <div class="user-avatar av-purple" style="width:36px;height:36px;font-size:0.9rem;">S</div>
+      <span style="color:#fff;font-weight:600;font-size:0.9rem;">Sarah Chen</span>
+      <span style="color:rgba(255,255,255,0.6);font-size:0.78rem;">2h ago</span>
+    </div>
+    <button class="story-close" onclick="closeStoryModal()">✕</button>
+    <div class="story-bg" id="story-bg">🌅</div>
+    <div class="story-text-overlay" id="story-text">Beautiful sunset today! 🌅</div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════
+     SCRIPTS  (order matters!)
+═══════════════════════════════════════════ -->
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/feed.js"></script>
+<script src="js/posts.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/notifications.js"></script>
+<script src="js/messages.js"></script>
+<script src="js/friends.js"></script>
+<script src="js/explore.js"></script>
+<script src="js/websocket.js"></script>
+<script src="js/app.js"></script>
+<script>bootAuth();</script>
+
+</body>
+</html>
